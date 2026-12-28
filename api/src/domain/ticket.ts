@@ -6,7 +6,7 @@ export type TicketCategory = 'billing' | 'technical' | 'account' | 'other'
 
 export type TicketPriority = 'low' | 'medium' | 'high' | 'urgent'
 
-export type TriageStatus = 'pending' | 'done' | 'failed'
+type TriageStatus = 'pending' | 'done' | 'failed'
 
 export const TICKET_STATUSES: TicketStatus[] = ['open', 'in_progress', 'resolved']
 export const TICKET_CATEGORIES: TicketCategory[] = ['billing', 'technical', 'account', 'other']
@@ -24,6 +24,34 @@ export interface Ticket {
   assigneeId: string | null
   createdAt: Date
   updatedAt: Date
+}
+
+interface Reply {
+  id: string
+  ticketId: string
+  authorId: string
+  body: string
+  createdAt: Date
+}
+
+export type ReplyWithAuthor = Reply & { author: { id: string; name: string; role: Role } }
+
+export interface Attachment {
+  id: string
+  ticketId: string
+  uploaderId: string
+  originalName: string
+  storedName: string
+  mimeType: string
+  sizeBytes: number
+  createdAt: Date
+}
+
+export type TicketWithDetails = Ticket & { replies: ReplyWithAuthor[]; attachments: Attachment[] }
+
+export type Classification = {
+  category: TicketCategory
+  priority: TicketPriority
 }
 
 export interface CurrentUser {
