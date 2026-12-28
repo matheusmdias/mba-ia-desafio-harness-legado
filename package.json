@@ -7,6 +7,10 @@
     "node": ">=22"
   },
   "scripts": {
+    "up": "node scripts/dev/up.mjs",
+    "down": "node scripts/dev/down.mjs",
+    "status": "node scripts/dev/status.mjs",
+    "blackbox": "node scripts/dev/blackbox.mjs",
     "gates": "node scripts/gates/run.mjs"
   },
   "devDependencies": {
