@@ -47,3 +47,14 @@ O kit sai com código 0 só se a linha de base passou e todas as violações sa�
 - Os arquivos do kit terminam em `.modelo` para que nenhuma ferramenta (TypeScript, lint, testes, knip) os analise. Eles só viram código dentro do repositório durante a rodada.
 - Um gate que varre o repositório inteiro deve se restringir às pastas da regra (`api/src/`, `web/src/` e as pastas fixas do enunciado), para não ler o `kit-gates/`.
 - A correção usa outras violações das mesmas regras, com outros nomes e outras formas de escrever o mesmo erro. Gate que só reconhece as violações deste kit não passa.
+
+## Violações acrescentadas neste repositório
+
+Além das 19 violações originais (`G01-a` a `G10-c`), `violacoes/` tem:
+
+- `B1-*` a `B4-*`: os exemplos de violação das regras próprias (motivação em `docs/gates.md`);
+- `G01-c` em diante (letras depois das originais): as mesmas invariantes escritas de outro jeito (import só de tipo,
+  re-exportação, `import()` dinâmico, `require`, `process.env['X']`, desestruturação, ciclo de três arquivos, ciclo só
+  de tipo, membro de enum sem uso, dependência sem uso no front, comentários de supressão...).
+
+`bash kit-gates/verificar.sh . "npm run gates"` roda todas; com o ID no fim, só as de uma regra.
