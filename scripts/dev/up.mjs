@@ -7,7 +7,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { copyIdentity, databaseUrl, readState, ROOT, STATE_DIR, UPLOAD_DIR, writeState } from './lib/copy.mjs'
-import { compose, dbContainer, dockerAvailable } from './lib/docker.mjs'
+import { compose, composeProblem, dbContainer, dockerAvailable } from './lib/docker.mjs'
 import { readEnvValue, upsertEnvFile } from './lib/envfile.mjs'
 import { dockerPublishedPorts, isPortFree, pickPort, preferredBase } from './lib/ports.mjs'
 import { logFile, packageBin, SERVICES, serviceStatus, startService, stopService } from './lib/processes.mjs'
@@ -21,10 +21,12 @@ const STEPS = 8
 let step = 0
 const title = (text) => console.log(`\n[${++step}/${STEPS}] ${text}`)
 
-function checkPrerequisites() {
+function checkPrerequisites(identity) {
   const major = Number(process.versions.node.split('.')[0])
   if (major < 22) throw new StepError(`Node ${process.versions.node} é antigo demais: use o Node LTS (22 ou mais novo).`)
   if (!dockerAvailable()) throw new StepError('O Docker não está rodando (ou não está instalado). Inicie o Docker e rode `npm run up` de novo.')
+  const problem = composeProblem(identity)
+  if (problem) throw new StepError(problem)
 }
 
 function installDependencies() {
@@ -208,8 +210,8 @@ Derrubar esta cópia: npm run down    Situação: npm run status    Caixa-preta 
 }
 
 async function main() {
-  checkPrerequisites()
   const identity = copyIdentity()
+  checkPrerequisites(identity)
   console.log(`Balcão: subindo a cópia "${identity.name}" (${ROOT})`)
 
   title('Parando os processos desta cópia que estiverem no ar (subir de novo reinicia)')
