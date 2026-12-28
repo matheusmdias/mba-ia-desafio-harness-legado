@@ -1,5 +1,10 @@
-import { apiFetch, getToken } from './client'
-import type { TicketCategory, TicketPriority, TicketStatus, TriageStatus } from '../../../api/src/domain/ticket'
+import { apiFetch, apiUrl, getToken } from './client'
+
+// Tipos do contrato HTTP da API, mantidos aqui: o front não importa nada de api/ (regra G8).
+type TicketStatus = 'open' | 'in_progress' | 'resolved'
+export type TicketCategory = 'billing' | 'technical' | 'account' | 'other'
+export type TicketPriority = 'low' | 'medium' | 'high' | 'urgent'
+export type TriageStatus = 'pending' | 'done' | 'failed'
 
 export type Ticket = {
   id: string
@@ -76,7 +81,7 @@ export function suggestReply(id: string) {
 export async function uploadAttachment(id: string, file: File) {
   const form = new FormData()
   form.append('file', file)
-  const res = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:4000'}/api/tickets/${id}/attachments`, {
+  const res = await fetch(apiUrl(`/tickets/${id}/attachments`), {
     method: 'POST',
     headers: { Authorization: `Bearer ${getToken()}` },
     body: form,
@@ -84,4 +89,12 @@ export async function uploadAttachment(id: string, file: File) {
   const data = await res.json()
   if (!res.ok) throw new Error(data.message || 'Falha no upload')
   return data as Attachment
+}
+
+export async function downloadAttachment(id: string): Promise<Blob | null> {
+  const res = await fetch(apiUrl(`/attachments/${id}/download`), {
+    headers: { Authorization: `Bearer ${getToken()}` },
+  })
+  if (!res.ok) return null
+  return res.blob()
 }
