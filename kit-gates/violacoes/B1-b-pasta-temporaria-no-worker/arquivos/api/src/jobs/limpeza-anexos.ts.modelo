@@ -1,0 +1,5 @@
+import fs from 'node:fs'
+
+export function limparAnexos(): void {
+  fs.rmSync('/tmp/balcao/uploads', { recursive: true, force: true })
+}

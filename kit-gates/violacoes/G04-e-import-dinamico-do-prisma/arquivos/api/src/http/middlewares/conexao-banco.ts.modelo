@@ -1,0 +1,4 @@
+export async function conectar(): Promise<void> {
+  const { PrismaClient } = await import('@prisma/client')
+  await new PrismaClient().$connect()
+}

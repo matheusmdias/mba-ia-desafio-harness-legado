@@ -1,0 +1,5 @@
+export function formatarStatus(status: 'open' | 'resolved'): string {
+  return status.toUpperCase()
+}
+
+export const exemplo = formatarStatus('fechado')

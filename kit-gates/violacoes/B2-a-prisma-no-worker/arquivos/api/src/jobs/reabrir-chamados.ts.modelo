@@ -1,0 +1,8 @@
+import { PrismaClient } from '@prisma/client'
+
+const banco = new PrismaClient()
+
+export async function reabrirResolvidos(): Promise<number> {
+  const resultado = await banco.ticket.updateMany({ where: { status: 'resolved' }, data: { status: 'open' } })
+  return resultado.count
+}

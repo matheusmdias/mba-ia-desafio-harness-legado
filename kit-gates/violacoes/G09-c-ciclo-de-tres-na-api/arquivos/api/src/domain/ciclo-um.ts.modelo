@@ -1,0 +1,3 @@
+import { dois } from './ciclo-dois'
+
+export const um = (n: number): number => (n <= 0 ? 0 : dois(n - 1) + 1)

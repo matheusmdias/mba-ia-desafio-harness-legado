@@ -1,0 +1,11 @@
+import { useEffect, useState } from 'react'
+
+export default function AvisoPage() {
+  const [aviso, setAviso] = useState('')
+  useEffect(() => {
+    fetch('/api/health')
+      .then((resposta) => resposta.text())
+      .then(setAviso)
+  }, [])
+  return <p>{aviso}</p>
+}

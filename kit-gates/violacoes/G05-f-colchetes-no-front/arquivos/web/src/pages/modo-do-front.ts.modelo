@@ -1,0 +1,1 @@
+export const modo: string = import.meta.env['MODE']

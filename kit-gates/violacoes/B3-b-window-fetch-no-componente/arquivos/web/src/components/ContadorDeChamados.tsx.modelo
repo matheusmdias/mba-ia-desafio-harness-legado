@@ -1,0 +1,5 @@
+export async function contarChamados(): Promise<number> {
+  const resposta = await window.fetch('/api/tickets')
+  const dados: { total: number } = await resposta.json()
+  return dados.total
+}

@@ -1,0 +1,6 @@
+import { expect, it } from 'vitest'
+import { metros } from './medidas'
+
+it('converte centímetros em metros', () => {
+  expect(metros(250)).toBe(2.5)
+})

@@ -1,0 +1,4 @@
+export function dobro(valor: number): number {
+  // @ts-ignore
+  return valor * '2'
+}

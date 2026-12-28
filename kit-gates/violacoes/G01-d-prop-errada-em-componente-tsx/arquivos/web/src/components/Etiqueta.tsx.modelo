@@ -1,0 +1,7 @@
+type Props = { texto: string }
+
+export function Etiqueta({ texto }: Props) {
+  return <span>{texto}</span>
+}
+
+export const uso = <Etiqueta texto={42} />

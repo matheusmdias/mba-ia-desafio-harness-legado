@@ -1,0 +1,4 @@
+export function clienteIa(): unknown {
+  const { OpenAI } = require('openai')
+  return new OpenAI({ apiKey: 'x' })
+}

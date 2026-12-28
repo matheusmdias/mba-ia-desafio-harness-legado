@@ -1,0 +1,5 @@
+import type { TicketRepository } from '../../repositories/ticket-repository'
+
+export function tamanhoDaPagina(_repositorio: TicketRepository): number {
+  return 20
+}

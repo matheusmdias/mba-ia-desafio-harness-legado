@@ -1,0 +1,7 @@
+import { describe, expect, it } from 'vitest'
+
+describe('rotas', () => {
+  it('resolve o valor esperado', async () => {
+    await expect(Promise.resolve(1)).resolves.toBe(2)
+  })
+})

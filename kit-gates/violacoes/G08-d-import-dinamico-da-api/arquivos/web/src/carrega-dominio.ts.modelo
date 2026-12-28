@@ -1,0 +1,4 @@
+export async function carregar(): Promise<number> {
+  const dominio = await import('../../api/src/domain/ticket')
+  return dominio.TICKET_STATUSES.length
+}

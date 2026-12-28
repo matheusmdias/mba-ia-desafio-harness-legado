@@ -1,0 +1,3 @@
+import { contar } from './contagem-sem-uso'
+
+export const resumo = (itens: string[]): string => `${contar(itens)} itens`

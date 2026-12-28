@@ -1,0 +1,6 @@
+import { expect, it } from 'vitest'
+import { Cor } from './cores'
+
+it('azul', () => {
+  expect(Cor.Azul).toBe('azul')
+})

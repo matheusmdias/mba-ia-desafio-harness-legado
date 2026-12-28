@@ -1,0 +1,5 @@
+export type Unidade = 'cm' | 'm'
+
+export function metros(centimetros: number): number {
+  return centimetros / 100
+}
