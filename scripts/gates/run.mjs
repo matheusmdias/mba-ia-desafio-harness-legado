@@ -11,6 +11,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { checkDocs } from './checks/docs-rules.mjs'
 import { exec } from './lib/exec.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -29,6 +30,7 @@ export const RULES = [
   { id: 'B1', title: 'endereço fixo (URL, localhost, /tmp, porta literal) só em config/', tool: 'scanner AST (scripts/gates/checks/source-rules.mjs)' },
   { id: 'B2', title: 'Prisma só é usado dentro de api/src/repositories/', tool: 'dependency-cruiser' },
   { id: 'B3', title: 'o front só faz chamada HTTP dentro de web/src/api/', tool: 'eslint' },
+  { id: 'B4', title: 'AGENTS.md, CLAUDE.md, README.md e docs/ só citam caminho, link e script npm que existem', tool: 'verificador próprio (scripts/gates/checks/docs-rules.mjs)' },
 ]
 const RULE_ORDER = new Map(RULES.map((r, i) => [r.id, i]))
 
@@ -41,6 +43,7 @@ const CHECKS = [
   { name: 'scanner de fonte', rules: ['G5', 'B1'], target: 'scripts/gates/checks/source-rules.mjs', run: sourceRules },
   { name: 'knip api', rules: ['G10'], target: 'api/knip.json', run: () => knip('api') },
   { name: 'knip web', rules: ['G10'], target: 'web/knip.json', run: () => knip('web') },
+  { name: 'documentação', rules: ['B4'], target: 'scripts/gates/checks/docs-rules.mjs', run: docsRules },
 ]
 
 const rel = (abs) => path.relative(ROOT, abs).split(path.sep).join('/')
@@ -165,6 +168,12 @@ async function sourceRules() {
   // Import tardio: o scanner usa o pacote typescript da raiz, que pode ainda não estar instalado quando o comando começa.
   const { checkSourceRules } = await import('./checks/source-rules.mjs')
   const violations = checkSourceRules(ROOT).map((v) => ({ rule: v.rule, file: v.file, detail: `${v.line}:${v.column} ${v.message}` }))
+  return { violations }
+}
+
+// B4 ---------------------------------------------------------------------------------------------
+async function docsRules() {
+  const violations = checkDocs(ROOT).map((v) => ({ rule: v.rule, file: v.file, detail: `linha ${v.line}: ${v.message}` }))
   return { violations }
 }
 

@@ -1,0 +1,3 @@
+# Guia rápido
+
+Depois de mudar o schema, rode `npm run migrate`. Rota nova vai em `api/src/controllers/`, um arquivo por recurso.
