@@ -33,3 +33,15 @@ movimento (gate, hook, script ou documento), num commit próprio.
   entrou nos problemas comuns de `docs/ambiente.md`.
 - **Commit:** `bc2c3e7536`
 
+## 3. Comando documentado que não funcionava
+
+- **Agente:** Claude Code (Claude Opus), ao escrever `docs/ambiente.md`.
+- **O que aconteceu:** para os testes de integração, o agente documentou um comando com npx --prefix api prisma
+  migrate deploy. Ao rodar o comando para conferir, ele falhou com `schema.prisma: file not found`: o `npx --prefix`
+  acha o binário em `api/`, mas roda na raiz, onde não há schema. É o mesmo tipo de erro do `CLAUDE.md` antigo, que
+  mandava rodar um script npm inexistente e apontava três pastas inexistentes. Na primeira rodada do verificador
+  criado por causa disso, ele ainda achou no `README.md` um npm test sem --prefix, que falharia na raiz.
+- **Mudança no harness:** a regra própria B4 nos gates: tudo que `AGENTS.md`, `CLAUDE.md`, `README.md` e `docs/` citam
+  entre crases ou como link (caminho, link relativo, script npm, com ou sem `--prefix`) precisa existir. A receita
+  manual virou um comando só, `npm run test:integracao`, que cria e migra o banco de teste da própria cópia.
+- **Commit:** `7797f651ae`
