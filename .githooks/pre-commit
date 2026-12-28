@@ -1,0 +1,11 @@
+#!/bin/sh
+# Hook de pre-commit do Balcão (ativado pelo `npm run up` com git config core.hooksPath .githooks).
+# Roda os gates de tipo (G1: tsc em api/ e web/) e de lint (G2: eslint, zero aviso) e bloqueia o
+# commit se algum falhar. O comando completo, com todas as regras, é `npm run gates`.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+echo "pre-commit: rodando os gates G1 (tipos) e G2 (lint)..."
+if ! node scripts/gates/run.mjs G1 G2; then
+  echo ""
+  echo "pre-commit: commit bloqueado. Corrija as violações acima (nada de --no-verify, eslint-disable ou @ts-ignore)."
+  exit 1
+fi
