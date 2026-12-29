@@ -5,6 +5,11 @@ import { defineConfig } from 'eslint/config'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
+// Mensagem da regra própria B3. O marcador "(regra-b3)" é o que scripts/gates/run.mjs troca pelo ID B3 na lista
+// final. Ele é minúsculo de propósito: se esse mapeamento quebrar, a linha sai como G2 sem a palavra "B3" e o
+// kit-gates acusa "sem o ID", em vez de aceitar a violação com o ID errado.
+const B3_MESSAGE = 'Chamadas HTTP só em web/src/api/ (use as funções de lá). (regra-b3)'
+
 export default defineConfig(
   {
     // Só pastas geradas e o que não é código do Balcão. api/src e web/src nunca entram aqui.
@@ -52,24 +57,24 @@ export default defineConfig(
     rules: {
       'no-restricted-globals': [
         'error',
-        { name: 'fetch', message: '[B3] Chamadas HTTP só em web/src/api/ (use as funções de lá).' },
-        { name: 'XMLHttpRequest', message: '[B3] Chamadas HTTP só em web/src/api/ (use as funções de lá).' },
-        { name: 'WebSocket', message: '[B3] Chamadas HTTP só em web/src/api/ (use as funções de lá).' },
-        { name: 'EventSource', message: '[B3] Chamadas HTTP só em web/src/api/ (use as funções de lá).' },
+        { name: 'fetch', message: B3_MESSAGE },
+        { name: 'XMLHttpRequest', message: B3_MESSAGE },
+        { name: 'WebSocket', message: B3_MESSAGE },
+        { name: 'EventSource', message: B3_MESSAGE },
       ],
       'no-restricted-properties': [
         'error',
-        { object: 'window', property: 'fetch', message: '[B3] Chamadas HTTP só em web/src/api/ (use as funções de lá).' },
-        { object: 'globalThis', property: 'fetch', message: '[B3] Chamadas HTTP só em web/src/api/ (use as funções de lá).' },
-        { object: 'self', property: 'fetch', message: '[B3] Chamadas HTTP só em web/src/api/ (use as funções de lá).' },
-        { object: 'navigator', property: 'sendBeacon', message: '[B3] Chamadas HTTP só em web/src/api/ (use as funções de lá).' },
+        { object: 'window', property: 'fetch', message: B3_MESSAGE },
+        { object: 'globalThis', property: 'fetch', message: B3_MESSAGE },
+        { object: 'self', property: 'fetch', message: B3_MESSAGE },
+        { object: 'navigator', property: 'sendBeacon', message: B3_MESSAGE },
       ],
       'no-restricted-imports': [
         'error',
         {
           paths: [
-            { name: 'axios', message: '[B3] Chamadas HTTP só em web/src/api/ (use as funções de lá).' },
-            { name: 'ky', message: '[B3] Chamadas HTTP só em web/src/api/ (use as funções de lá).' },
+            { name: 'axios', message: B3_MESSAGE },
+            { name: 'ky', message: B3_MESSAGE },
           ],
         },
       ],

@@ -2,7 +2,9 @@
 //
 // G5: leitura de variável de ambiente (process.env ou import.meta.env) só em api/src/config/ e web/src/config/.
 //     Pega também as formas indiretas: process['env'], const { env } = process, globalThis.process.env,
-//     import { env } from 'node:process', require('process').env, (process as X).env, import.meta['env'].
+//     import { env } from 'node:process', require('process').env, (process as X).env, import.meta['env'] e os
+//     apelidos: const p = process (ou globalThis.process, import.meta, atribuição simples, parâmetro com valor
+//     padrão) seguido de p.env, p['env'] ou const { env } = p. Usar process.exit, process.on etc. continua livre.
 // B1: endereço fixo (URL com esquema, localhost, IP de loopback, pasta temporária, porta literal em listen()
 //     ou em `port:`) só em config/. Motivo: o Balcão tinha origem do CORS, URL da API e pasta de anexos fixas,
 //     e duas cópias não subiam juntas.
@@ -70,6 +72,7 @@ export function checkSourceRules(repoRoot) {
 function scan(source) {
   const findings = []
   const processAliases = new Set()
+  const metaAliases = new Set()
 
   const report = (rule, node, message) => findings.push({ rule, pos: node.getStart(source), message })
 
@@ -116,6 +119,7 @@ function scan(source) {
 
   function isImportMeta(node) {
     const n = unwrap(node)
+    if (ts.isIdentifier(n)) return metaAliases.has(n.text)
     return ts.isMetaProperty(n) && n.keywordToken === ts.SyntaxKind.ImportKeyword && n.name.text === 'meta'
   }
 
@@ -149,14 +153,49 @@ function scan(source) {
     ts.forEachChild(node, collectProcessAliases)
   }
 
+  // Nome que recebe process/import.meta: const p = process, let m = import.meta, p = globalThis.process,
+  // function f(p = process). Repete até não achar apelido novo, para pegar apelido de apelido (const q = p).
+  function aliasBinding(node) {
+    if ((ts.isVariableDeclaration(node) || ts.isParameter(node)) && ts.isIdentifier(node.name) && node.initializer) {
+      return [node.name.text, node.initializer]
+    }
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+      const left = unwrap(node.left)
+      if (ts.isIdentifier(left)) return [left.text, node.right]
+    }
+    return null
+  }
+
+  function collectValueAliases() {
+    let changed = true
+    const walk = (node) => {
+      const binding = aliasBinding(node)
+      if (binding) {
+        const [name, value] = binding
+        if (!processAliases.has(name) && isProcessLike(value)) {
+          processAliases.add(name)
+          changed = true
+        } else if (!metaAliases.has(name) && isImportMeta(value)) {
+          metaAliases.add(name)
+          changed = true
+        }
+      }
+      ts.forEachChild(node, walk)
+    }
+    while (changed) {
+      changed = false
+      walk(source)
+    }
+  }
+
   function visit(node) {
     // process.env, process['env'], globalThis.process.env, import.meta.env, import.meta['env'], require('process').env
     if ((ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) && propertyName(node) === 'env') {
       const what = envSource(node.expression)
       if (what) report('G5', node, `${what} fora de config/`)
     }
-    // const { env } = process / const { env: e } = import.meta
-    if (ts.isVariableDeclaration(node) && node.initializer && ts.isObjectBindingPattern(node.name)) {
+    // const { env } = process / const { env: e } = import.meta / function f({ env } = process)
+    if ((ts.isVariableDeclaration(node) || ts.isParameter(node)) && node.initializer && ts.isObjectBindingPattern(node.name)) {
       const what = envSource(node.initializer)
       if (what) {
         for (const element of node.name.elements) {
@@ -204,6 +243,7 @@ function scan(source) {
   }
 
   collectProcessAliases(source)
+  collectValueAliases()
   visit(source)
   return findings
 }

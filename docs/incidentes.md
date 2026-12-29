@@ -17,7 +17,9 @@ movimento (gate, hook, script ou documento), num commit próprio.
 - **Mudança no harness:** o `kit-gates/` ganhou 36 violações escritas de outro jeito, além das 19 originais (import
   só de tipo do Express, `multer`, subpath do Prisma, `require('openai')`, tipo da OpenAI no worker, entre outras), para
   que qualquer opção que desligue uma regra faça o kit acusar `NÃO BARRADA`. A configuração ganhou um aviso junto da
-  opção, e o `AGENTS.md` manda rodar o kit sempre que a configuração de um gate mudar.
+  opção, e o `AGENTS.md` manda rodar o kit sempre que a configuração de um gate mudar. A correção da configuração
+  em si entrou no commit `6c5317d` (o primeiro dos gates, que já saiu sem a opção); o que impede a repetição é o commit
+  das violações extras, `fbb977c`.
 - **Commit:** `fbb977c719`
 
 ## 2. Cópias de teste num lugar que o Docker não enxerga

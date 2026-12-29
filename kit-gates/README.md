@@ -54,7 +54,8 @@ Além das 19 violações originais (`G01-a` a `G10-c`), `violacoes/` tem:
 
 - `B1-*` a `B4-*`: os exemplos de violação das regras próprias (motivação em `docs/gates.md`);
 - `G01-c` em diante (letras depois das originais): as mesmas invariantes escritas de outro jeito (import só de tipo,
-  re-exportação, `import()` dinâmico, `require`, `process.env['X']`, desestruturação, ciclo de três arquivos, ciclo só
+  re-exportação, `import()` dinâmico, `require`, `process.env['X']`, desestruturação, apelido de `process` e de
+  `import.meta`, ciclo de três arquivos, ciclo só
   de tipo, membro de enum sem uso, dependência sem uso no front, comentários de supressão...).
 
 `bash kit-gates/verificar.sh . "npm run gates"` roda todas; com o ID no fim, só as de uma regra.

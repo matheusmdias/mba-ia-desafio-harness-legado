@@ -1,0 +1,4 @@
+let processoAtual: NodeJS.Process | undefined
+processoAtual = process
+
+export const intervalo = Number(processoAtual.env['TRIAGE_INTERVAL_MS'])

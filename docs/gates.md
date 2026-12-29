@@ -25,7 +25,7 @@ ferramenta não rodar (ferramenta que quebra nunca conta como "passou").
 | G2 | Erro ou aviso de lint em `api/` e `web/`: variável/import sem uso, `any` explícito, `@ts-ignore`/`@ts-expect-error`/`@ts-nocheck`, comentário `eslint-disable` | ESLint + typescript-eslint, `--max-warnings 0` (`eslint.config.mjs`) |
 | G3 | Teste unitário da API (`api/src/**/*.test.ts`) falhando ou que não carrega | Vitest (`api/vitest.config.mts`) |
 | G4 | `api/src/http/` importando `@prisma/client` ou `api/src/repositories/` | dependency-cruiser (`.dependency-cruiser.cjs`) |
-| G5 | `process.env` fora de `api/src/config/`; `import.meta.env` fora de `web/src/config/` | scanner de AST (`scripts/gates/checks/source-rules.mjs`) |
+| G5 | `process.env` fora de `api/src/config/`; `import.meta.env` fora de `web/src/config/`, inclusive por apelido (`const p = process; p.env`) | scanner de AST (`scripts/gates/checks/source-rules.mjs`) |
 | G6 | `api/src/services/` importando `express`, `multer` ou `api/src/http/` | dependency-cruiser |
 | G7 | Pacote `openai` importado fora de `api/src/integrations/` (em `api/` ou `web/`) | dependency-cruiser |
 | G8 | Qualquer arquivo de `web/` importando arquivo de `api/` | dependency-cruiser |
@@ -89,6 +89,7 @@ que deixou de existir, escreva em texto corrido, sem crases.
 Ficam em `kit-gates/violacoes/` (formato do kit, arquivos `.modelo`, que nenhuma ferramenta lê fora do teste):
 `B1-a-url-fixa-no-servico`, `B1-b-pasta-temporaria-no-worker`, `B1-c-endereco-fixo-no-front`,
 `B2-a-prisma-no-worker`, `B2-b-servico-usa-cliente-prisma`, `B3-a-fetch-na-pagina`, `B3-b-window-fetch-no-componente`,
+`B3-c-xmlhttprequest-na-pagina`,
 `B4-a-doc-com-comando-e-caminho-inexistentes` (cria `guia-rapido.md` em `docs/` com um script e uma pasta que não existem).
 
 Com o `git status` limpo, aplique e confira cada uma (o kit planta, roda os gates, confere a linha e desfaz):
@@ -106,9 +107,9 @@ vira `reabrir-chamados.ts` em `api/src/jobs/`).
 
 ## Testando os próprios gates
 
-`kit-gates/violacoes/` tem as 19 violações do kit original, os 8 exemplos das regras próprias e outras 36 escritas de outro jeito, para pegar gate que só
+`kit-gates/violacoes/` tem as 19 violações do kit original, os 9 exemplos das regras próprias e outras 40 escritas de outro jeito, para pegar gate que só
 reconhece o exemplo do kit: import só de tipo, re-exportação, `import()` dinâmico, `require`, `process.env['X']`,
-desestruturação, `globalThis.process.env`, `import { env } from 'node:process'`, ciclo de três arquivos e ciclo só de
+desestruturação, `globalThis.process.env`, `import { env } from 'node:process'`, apelido de `process` e de `import.meta`, ciclo de três arquivos e ciclo só de
 tipo, membro de enum e tipo exportado sem uso, dependência sem uso no front, comentários de supressão, entre outras.
 
 Sempre que mexer na configuração de uma ferramenta de gate, rode o kit inteiro (uns 4 minutos) e confira que tudo

@@ -1,0 +1,3 @@
+const processo = process
+
+export const porta = Number(processo.env.PORT ?? 0)

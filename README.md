@@ -97,7 +97,7 @@ qualquer regra falhar. `npm run gates -- G1 G2` roda só as regras pedidas.
 | G2 | Lint sem erro e sem aviso em `api/` e `web/` (sem uso, `any` explícito, supressões) | ESLint + typescript-eslint, `--max-warnings 0` |
 | G3 | Testes unitários da API (`api/src/**/*.test.ts`) passam | Vitest |
 | G4 | `api/src/http/` não importa `@prisma/client` nem `api/src/repositories/` | dependency-cruiser |
-| G5 | `process.env` só em `api/src/config/`; `import.meta.env` só em `web/src/config/` | scanner de AST próprio (TypeScript compiler API) |
+| G5 | `process.env` só em `api/src/config/`; `import.meta.env` só em `web/src/config/` (inclusive por apelido) | scanner de AST próprio (TypeScript compiler API) |
 | G6 | `api/src/services/` não importa `express`, `multer` nem `api/src/http/`, inclusive só tipo | dependency-cruiser (`tsPreCompilationDeps`) |
 | G7 | `openai` só é importado em `api/src/integrations/` | dependency-cruiser |
 | G8 | Nada em `web/` importa arquivos de `api/`, inclusive só tipo | dependency-cruiser (`tsPreCompilationDeps`) |

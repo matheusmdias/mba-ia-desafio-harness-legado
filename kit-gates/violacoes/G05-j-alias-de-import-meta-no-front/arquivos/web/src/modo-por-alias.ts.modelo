@@ -1,0 +1,3 @@
+const meta = import.meta
+
+export const modo: string = meta.env.MODE

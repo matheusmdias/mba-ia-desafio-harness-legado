@@ -82,6 +82,10 @@ async function tsc(pkg) {
 }
 
 // G2 e B3 ----------------------------------------------------------------------------------------
+// Mensagem de regra própria no ESLint termina com "(regra-bN)" (ver eslint.config.mjs). O ESLint põe o texto dele
+// antes da mensagem ("Unexpected use of 'fetch'. ..."), então o marcador é procurado em qualquer posição.
+const OWN_RULE_MARKER = /\s*\(regra-(b\d+)\)/i
+
 async function eslint() {
   const res = await exec(process.execPath, [bin('node_modules/eslint/bin/eslint.js'), '--format', 'json', '--max-warnings', '0', 'api', 'web'])
   let results
@@ -93,11 +97,11 @@ async function eslint() {
   const violations = []
   for (const result of results) {
     for (const msg of result.messages) {
-      const own = msg.message.match(/^\[(B\d+)\]\s*/)
+      const own = msg.message.match(OWN_RULE_MARKER)
       violations.push({
-        rule: own ? own[1] : 'G2',
+        rule: own ? own[1].toUpperCase() : 'G2',
         file: rel(result.filePath),
-        detail: `${msg.line ?? 0}:${msg.column ?? 0} ${msg.severity === 1 ? 'aviso' : 'erro'} ${msg.ruleId ?? 'eslint'}: ${own ? msg.message.slice(own[0].length) : msg.message}`,
+        detail: `${msg.line ?? 0}:${msg.column ?? 0} ${msg.severity === 1 ? 'aviso' : 'erro'} ${msg.ruleId ?? 'eslint'}: ${own ? msg.message.replace(OWN_RULE_MARKER, '') : msg.message}`,
       })
     }
   }

@@ -1,0 +1,4 @@
+const processoGlobal = globalThis.process
+const { env } = processoGlobal
+
+export const ambiente = env.NODE_ENV

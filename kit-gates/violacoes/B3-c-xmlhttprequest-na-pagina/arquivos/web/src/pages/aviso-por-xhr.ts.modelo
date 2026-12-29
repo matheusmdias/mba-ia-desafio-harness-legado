@@ -1,0 +1,5 @@
+export function enviarAviso(texto: string): void {
+  const requisicao = new XMLHttpRequest()
+  requisicao.open('POST', '/api/avisos')
+  requisicao.send(texto)
+}
