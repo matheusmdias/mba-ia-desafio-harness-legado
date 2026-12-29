@@ -47,3 +47,16 @@ movimento (gate, hook, script ou documento), num commit próprio.
   entre crases ou como link (caminho, link relativo, script npm, com ou sem `--prefix`) precisa existir. A receita
   manual virou um comando só, `npm run test:integracao`, que cria e migra o banco de teste da própria cópia.
 - **Commit:** `7797f651ae`
+
+## 4. Regra própria saía com o ID de outra regra
+
+- **Agente:** Claude Code (Claude Opus), ao montar `scripts/gates/run.mjs`. Quem achou foi um agente revisor
+  independente, que plantou violações de cada regra num clone novo.
+- **O que aconteceu:** as violações da regra própria B3 (chamada HTTP do front fora de `web/src/api/`) apareciam na
+  lista final como `G2 <arquivo> ([B3] ...)`, e `npm run gates -- B3` passava com a violação no lugar. O regex que lê o
+  marcador da regra era ancorado no início da mensagem, mas o ESLint escreve o próprio texto antes da mensagem da
+  regra. O kit não pegou porque contava a linha como barrada só por conter "[B3]".
+- **Mudança no harness:** o marcador passou a ser lido sem âncora, e o kit agora exige a linha no formato exato
+  (`B3 <arquivo>`); com o regex antigo, ele acusa `fora do formato`. Na mesma revisão apareceu que a G5 não pegava
+  apelidos (`const p = process; p.env.X`); o scanner passou a seguir esses nomes, com exemplos novos no `kit-gates/`.
+- **Commit:** `dc79526308`
